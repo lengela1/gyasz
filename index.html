@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini-menedék</title>
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --bg2:#ffffff;
+      --card:#ffffff;
+      --text:#1f2a44;
+      --muted:#5a6a8a;
+      --border: rgba(31,42,68,.12);
+      --shadow: 0 10px 30px rgba(31,42,68,.10);
+      --btn: rgba(70, 118, 255, .14);
+      --btn2: rgba(31,42,68,.06);
+      --accent: #4676ff;
+      --okbg: rgba(50, 190, 120, .12);
+    }
+
+    [data-theme="dark"]{
+      --bg:#0f1220;
+      --bg2:#12162a;
+      --card: rgba(255,255,255,.06);
+      --text:#e9ecff;
+      --muted:#a8b0d6;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 12px 36px rgba(0,0,0,.35);
+      --btn: rgba(122,162,255,.18);
+      --btn2: rgba(255,255,255,.08);
+      --accent: #7aa2ff;
+      --okbg: rgba(125,255,167,.14);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 20% 0%, rgba(70,118,255,.10) 0%, transparent 55%),
+        radial-gradient(900px 600px at 80% 20%, rgba(50,190,120,.10) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      color: var(--text);
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 18px; }
+    header{ display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+    h1{ font-size:20px; margin:0; letter-spacing:.2px; }
+    .sub{ color: var(--muted); font-size: 13px; margin-top:4px; line-height:1.35; }
+    .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap: 12px; margin-top: 14px; }
+    .card{
+      grid-column: span 12;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    @media (min-width: 860px){
+      .span7{ grid-column: span 7; }
+      .span5{ grid-column: span 5; }
+      .span12{ grid-column: span 12; }
+    }
+
+    button{
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--btn);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform .05s ease, background .15s ease;
+    }
+    button:hover{ background: rgba(70,118,255,.20); }
+    [data-theme="dark"] button:hover{ background: rgba(122,162,255,.26); }
+    button:active{ transform: translateY(1px); }
+    .soft{ background: var(--btn2); }
+    .okbtn{ background: var(--okbg); }
+
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 8px 10px; border-radius: 999px;
+      background: var(--btn2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .right{ margin-left:auto; }
+    .quote{ font-size: 18px; line-height: 1.35; margin: 8px 0 10px 0; }
+    .tiny{ font-size: 12px; color: var(--muted); }
+
+    .hide{ display:none; }
+
+    /* Lenytható rész */
+    .foldHeader{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--btn2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select:none;
+    }
+    .foldTitle{ font-weight: 700; }
+    .foldBody{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.02);
+      border: 1px solid var(--border);
+    }
+    [data-theme="dark"] .foldBody{ background: rgba(0,0,0,.18); }
+
+    .tasks{ display:flex; flex-direction:column; gap:10px; }
+    .task{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 10px 10px;
+      border-radius: 14px;
+      background: var(--btn2);
+      border: 1px solid var(--border);
+    }
+    .task input{ transform: translateY(2px); }
+    .task .txt{ flex: 1; }
+    .task .meta{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top: 4px; }
+    .tag{
+      font-size: 12px; padding: 3px 8px; border-radius: 999px;
+      border:1px solid var(--border); color: var(--muted);
+      background: rgba(0,0,0,.02);
+    }
+    [data-theme="dark"] .tag{ background: rgba(0,0,0,.16); }
+
+    /* Angéla ablak */
+    .overlay{
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .modal{
+      width: min(720px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .modalHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap; margin-bottom: 10px;
+    }
+    .modalHeader h2{ margin:0; font-size: 16px; }
+    .modalBody{
+      border-radius: 14px;
+      background: var(--btn2);
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+    .modalQuote{ font-size: 17px; line-height: 1.35; margin: 0; }
+
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mini-menedék</h1>
+      <div class="sub">Ez nem “javítás”. Csak egy menü. Megnyitom, vagy becsukom.</div>
+    </div>
+    <div class="btnRow">
+      <button id="themeBtn" class="soft" title="Világos / Sötét váltás">Sötét mód</button>
+      <button id="newQuoteBtn" title="Új mondat">Új mondat</button>
+      <button id="copyQuoteBtn">Kimásol</button>
+      <button id="angelaBtn" class="okbtn" title="Angéla ablak">Angéla ablak</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Mondat -->
+    <section class="card span7">
+      <div class="btnRow">
+        <span class="pill">Mód:</span>
+        <button id="modeCynicBtn" class="soft">Cinikus</button>
+        <button id="modeGentleBtn" class="soft">Kímélő</button>
+        <span class="pill right" id="modePill">Cinikus</span>
+      </div>
+
+      <div class="quote" id="quoteText">…</div>
+      <div class="tiny">Ha nem jó: új mondat. Semmi következmény.</div>
+
+      <div class="btnRow" style="margin-top:10px;">
+        <button id="tinyMissionBtn" class="okbtn">Minimál feladat</button>
+        <span class="pill right" id="miniMissionPill" style="visibility:hidden;"></span>
+      </div>
+    </section>
+
+    <!-- Mini-mozdulatok (lenyitható) -->
+    <section class="card span5">
+      <div id="tasksToggle" class="foldHeader" role="button" aria-expanded="false">
+        <div>
+          <div class="foldTitle">Mini-mozdulatok</div>
+          <div class="tiny">Alapból zárva. Ha kell: lenyitom.</div>
+        </div>
+        <div class="pill" id="tasksStatePill">Zárva</div>
+      </div>
+
+      <div id="tasksBody" class="foldBody hide">
+        <div class="tasks" id="tasks"></div>
+
+        <div class="btnRow" style="margin-top:10px;">
+          <button id="newTaskBtn" class="soft">Adj egy újat</button>
+          <button id="resetTasksBtn" class="soft">Mind passz</button>
+        </div>
+        <div class="tiny" style="margin-top:8px;">A passz itt nem bukás, csak állapot.</div>
+      </div>
+    </section>
+
+    <!-- (Ha szeretnéd, később ide tehetünk egy nagyon diszkrét “kiegészítő” részt is) -->
+  </div>
+</div>
+
+<!-- Angéla ablak (csak 1 mondat, semmi lista) -->
+<div class="overlay" id="angelaOverlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="angelaTitle">
+    <div class="modalHeader">
+      <h2 id="angelaTitle">Angéla ablak</h2>
+      <div class="btnRow">
+        <button id="newAngelaBtn" class="okbtn">Új üzenet</button>
+        <button id="copyAngelaBtn">Kimásol</button>
+        <button id="closeAngelaBtn" class="soft">Bezár</button>
+      </div>
+    </div>
+    <div class="modalBody">
+      <p class="modalQuote" id="angelaText">…</p>
+      <div class="tiny" style="margin-top:10px;">Semmi elvárás. Semmi nyomás.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const doc = document.documentElement;
+
+  const MODE_CYNIC = "cynic";
+  const MODE_GENTLE = "gentle";
+  const KEY = "mini_menedek_v5";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+  const state = load();
+
+  if (!state.mode) state.mode = MODE_CYNIC;
+  if (!state.theme) state.theme = "light";
+  if (state.tasksOpen === undefined) state.tasksOpen = false;
+  if (!state.tasks) state.tasks = {};
+  if (!state.lastTask) state.lastTask = "";
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  // Mondatok (angol szavak nélkül)
+  const QUOTES_CYNIC = [
+    "Ma energiatakarékos mód van. Kész.",
+    "Nem kell jól lennem. Elég, ha nem lesz rosszabb.",
+    "A rendszer fut. Nem szépen, de fut.",
+    "Ma nem oldok meg semmit. Csak átvészelek.",
+    "Nem vitázom a gondolataimmal. Csak nem etetem őket ma.",
+    "Minimál üzem: egy apró mozdulat, aztán vége.",
+    "Ha ez hülyeség: oké. Akkor becsukom.",
+    "A nap hibás. Én csak egy gyors javítást teszek rá.",
+    "Nem kell lelkesedés. Elég egy gomb.",
+    "Ha köd van, akkor köd van. Nem magyarázom.",
+    "Kicsi lépés. Nulla pátosz.",
+    "Nem leszek rendben. Leszek nem-összeomlós.",
+    "Ha 1% van, az 1%. Nem csinálok belőle előadást.",
+    "Most csak a következő 20 másodperc érdekel.",
+    "Nem keresek értelmet. Keresek szünetet.",
+    "Egy korty víz nem megváltás. Csak praktikus.",
+    "A világ túl sok. Én lejjebb veszem a felbontást.",
+    "Nincs nagy ígéret. Van egy kis mozdulat.",
+    "Ha minden idegesít: becsukom. Ez is döntés."
+  ];
+
+  const QUOTES_GENTLE = [
+    "Ma elég, ha csak jelen vagyok.",
+    "Megcsinálok valami egészen kicsit, aztán pihenek.",
+    "Ha ma csak 1%-om van, az is oké.",
+    "Ma a cél egyetlen picike mozdulat.",
+    "Ha köd van, akkor is lehet lassan menni.",
+    "A ‘kicsit’ ma teljes értékű mértékegység.",
+    "Ha a világ túl sok, marad a következő mozdulat.",
+    "A ‘ma’ nem örökre szól. Csak ma.",
+    "Ma adok magamnak egy apró szünetet."
+  ];
+
+  const TINY_MISSIONS = [
+    "Iszom 3 korty vizet.",
+    "Kinyitom az ablakot 20 másodpercre.",
+    "Felállok–visszaülök egyszer.",
+    "3 lassú kifújás.",
+    "Megmosom a kezem.",
+    "Leengedem a vállam 2 centivel.",
+    "Felveszek egy pulcsit vagy zoknit."
+  ];
+
+  // Mini-mozdulatok: több, egyszerűbb, hétköznapi (és nem “terápiás”)
+  const TASKS = [
+    { id:"t1", text:"Iszom 3 korty vizet.", tag:"20 mp" },
+    { id:"t2", text:"Kinyitom az ablakot 20 másodpercre.", tag:"20 mp" },
+    { id:"t3", text:"Felállok–visszaülök egyszer.", tag:"10 mp" },
+    { id:"t4", text:"Megmosom a kezem.", tag:"30 mp" },
+    { id:"t5", text:"Kimegyek az ajtóig és vissza.", tag:"30 mp" },
+    { id:"t6", text:"Leülök 30 másodpercre és csak lélegzem (nem kell szépen).", tag:"30 mp" },
+    { id:"t7", text:"Felveszek egy pulcsit / zoknit (komfort).", tag:"20 mp" },
+    { id:"t8", text:"Ránézek a műhelyre (csak lemegyek 2 percre).", tag:"2 perc" },
+    { id:"t9", text:"Kinyitok egy ablakot a fejemben: megnézek valamit 10 másodpercig.", tag:"10 mp" },
+    { id:"t10", text:"Egy tárgyat odébb teszek. (Egy darab is számít.)", tag:"20 mp" },
+    { id:"t11", text:"Megiszom valami meleget, ha van. Ha nincs, nem baj.", tag:"1 perc" },
+    { id:"t12", text:"Megigazítom az ágyat/párnát. (Csak annyira, amennyire megy.)", tag:"30 mp" }
+  ];
+
+  // Angéla ablak: csak mondatonként (nincs külön helylista)
+  const ANGELA_NOTES = [
+    "Csak egy apró jelzés: eszembe jutott a pad a gimi parkban. Nem kell reagálni – csak itt hagyom neked, mint egy kavicsot a zsebben.",
+    "Ha ma semmihez nincs erőd: oké. Én akkor is ugyanott vagyok, a háttérben. Mint egy csendes meleg fény.",
+    "Ma eszembe jutott a Rossmann előtti járda – az a ‘véletlen találkozás’ hangulat. Nem sürgetek semmit. Csak mosolyogtam egyet.",
+    "A műhely jutott eszembe: füstös volt, de meleg. Kicsit ilyen ez is: nem szép, de kibírható, ha van egy sarok, ahol nem fázol.",
+    "Ha most nincs kedved beszélni: egy emoji is teljes értékű kommunikáció. Komolyan.",
+    "Emlékszel az angol nyelvleckékre? Ma is adnék egy szót: kíméletes. Ennyi.",
+    "A nyúlpörkölt megkóstolása… az a ‘na jó, akkor bevállalom’ pillanat. Ma elég egy mini bevállalás is. Akár csak egy korty.",
+    "A sütőtökös süti a cukrászdában: az a fajta ‘kicsi jó’, ami nem kér magyarázatot. Ma is elég egy ilyen kicsi.",
+    "Nem kérdezem, hogy mi van. Csak küldök egy csendes ‘szia’-t, ami nem akar semmit.",
+    "Ha távol is vagyunk: én nem ‘feladatnak’ nézlek, hanem embernek. És ez nem változik attól, mennyit tudsz adni ma.",
+    "Egy csók emléke néha csak egy meleg villanás. Nem kell rá válasz. Csak… létezhet.",
+    "Nem kell most a ‘mi’ nagy verziója. Elég a pici: hogy tudod, van valaki, aki kedvesen gondol rád.",
+    "Ha ma csak annyi megy, hogy elolvasod ezt: az már kapcsolat a világgal. Mini, de valós.",
+    "A ‘találkozunk valahol’ nem határidő. Inkább egy lehetőség, ami ott marad a polcon.",
+    "Küldök egy gondolatot: a pad a gimi parkban. Te ott ülsz, én is. Nem beszélünk. És mégis valahogy könnyebb.",
+    "Nem foglak rángatni. Csak fogom a kabátod szélét, hogy ne fújjon be annyira a szél.",
+    "Ha ma nem bírsz semmit ‘érezni’: oké. Attól még kedves vagy. Attól még számítasz.",
+    "Az ‘összetalálkozunk’ gondolata nem nyomás. Inkább egy térképjel: itt van egy pont, ahol jó volt.",
+    "Ha egyszer csak annyit írsz: ‘ma semmi’, én érteni fogom. Nem haragszom, nem számolok, nem pontozok.",
+    "Néha csak annyit szeretnék, hogy tudd: van valaki, aki csendben drukkol neked… és közben kicsit hiányzol is.",
+    "Nem kérek semmit tőled. Csak küldök egy apró „jó, hogy vagy” gondolatot, aminek nem kell válasz.",
+    "Ha most a közel sem fér bele, rendben. A kedvesség attól még átér.",
+    "Néha eszembe jut, milyen volt melletted lenni. Nem azért, hogy bármit elvárjak… csak mert jó emlék.",
+    "Ha ma csak annyi megy, hogy egy pillanatra megállsz: én abban a pillanatban is melletted vagyok fejben.",
+    "Nem sürgetek semmit. Csak szeretném, hogy könnyebb legyen neked. Ha egy kicsit, már az is ajándék.",
+    "Tudom, hogy a távolság most nagy. Én nem akarom kisebbre beszélni — csak áthidalni egy mondattal.",
+    "Ha egyszer majd lesz egy nyugodtabb nap, én örömmel meginnék veled egy teát. Ha nem, akkor is ugyanúgy rendben vagy.",
+    "A „mi” szót nem nyomom rád. De a „kedvellek” csendben itt marad, mint egy meleg zsebben felejtett cetli.",
+    "Ha most csak annyit érzel, hogy semmi… én akkor is őrzök neked egy pici helyet, ahol nem kell teljesíteni."
+  ];
+
+  function applyTheme(){
+    doc.setAttribute("data-theme", state.theme);
+    $("themeBtn").textContent = (state.theme === "dark") ? "Világos mód" : "Sötét mód";
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    $("modePill").textContent = (mode === MODE_CYNIC) ? "Cinikus" : "Kímélő";
+    save(state);
+    setQuote();
+  }
+
+  function setQuote(){
+    const bank = (state.mode === MODE_CYNIC) ? QUOTES_CYNIC : QUOTES_GENTLE;
+    const q = pick(bank);
+    $("quoteText").textContent = q;
+    save(state);
+  }
+
+  function tinyMission(){
+    const m = pick(TINY_MISSIONS);
+    $("miniMissionPill").textContent = "Minimál: " + m;
+    $("miniMissionPill").style.visibility = "visible";
+  }
+
+  function renderTasks(){
+    const root = $("tasks");
+    root.innerHTML = "";
+    TASKS.forEach(t => {
+      const row = document.createElement("div");
+      row.className = "task";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state.tasks[t.id];
+      cb.addEventListener("change", () => {
+        state.tasks[t.id] = cb.checked;
+        save(state);
+      });
+
+      const txt = document.createElement("div");
+      txt.className = "txt";
+
+      const main = document.createElement("div");
+      main.textContent = t.text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t.tag;
+
+      const pass = document.createElement("button");
+      pass.className = "soft";
+      pass.style.padding = "6px 10px";
+      pass.textContent = "Passz";
+      pass.addEventListener("click", () => {
+        cb.checked = false;
+        state.tasks[t.id] = false;
+        save(state);
+      });
+
+      meta.appendChild(tag);
+      meta.appendChild(pass);
+
+      txt.appendChild(main);
+      txt.appendChild(meta);
+
+      row.appendChild(cb);
+      row.appendChild(txt);
+      root.appendChild(row);
+    });
+  }
+
+  function toggleTasks(){
+    state.tasksOpen = !state.tasksOpen;
+    $("tasksBody").classList.toggle("hide", !state.tasksOpen);
+    $("tasksToggle").setAttribute("aria-expanded", String(state.tasksOpen));
+    $("tasksStatePill").textContent = state.tasksOpen ? "Nyitva" : "Zárva";
+    save(state);
+  }
+
+  function resetTasks(){
+    for (const t of TASKS) state.tasks[t.id] = false;
+    save(state);
+    renderTasks();
+  }
+
+  function giveOneTask(){
+    const t = pick(TASKS);
+    state.lastTask = t.text;
+    save(state);
+    $("miniMissionPill").textContent = "Minimál: " + t.text;
+    $("miniMissionPill").style.visibility = "visible";
+  }
+
+  async function copyText(text){
+    try { await navigator.clipboard.writeText(text); }
+    catch { window.prompt("Másold ki:", text); }
+  }
+
+  // Angéla ablak
+  function openAngela(){
+    $("angelaOverlay").style.display = "flex";
+    $("angelaOverlay").setAttribute("aria-hidden", "false");
+    setAngela();
+  }
+  function closeAngela(){
+    $("angelaOverlay").style.display = "none";
+    $("angelaOverlay").setAttribute("aria-hidden", "true");
+  }
+  function setAngela(){
+    const n = pick(ANGELA_NOTES);
+    $("angelaText").textContent = n;
+    state.lastAngela = n;
+    save(state);
+  }
+
+  // Események
+  $("themeBtn").addEventListener("click", () => {
+    state.theme = (state.theme === "dark") ? "light" : "dark";
+    save(state);
+    applyTheme();
+  });
+
+  $("modeCynicBtn").addEventListener("click", () => setMode(MODE_CYNIC));
+  $("modeGentleBtn").addEventListener("click", () => setMode(MODE_GENTLE));
+  $("newQuoteBtn").addEventListener("click", setQuote);
+  $("copyQuoteBtn").addEventListener("click", () => copyText($("quoteText").textContent.trim()));
+  $("tinyMissionBtn").addEventListener("click", tinyMission);
+
+  $("tasksToggle").addEventListener("click", toggleTasks);
+  $("resetTasksBtn").addEventListener("click", resetTasks);
+  $("newTaskBtn").addEventListener("click", giveOneTask);
+
+  $("angelaBtn").addEventListener("click", openAngela);
+  $("closeAngelaBtn").addEventListener("click", closeAngela);
+  $("newAngelaBtn").addEventListener("click", setAngela);
+  $("copyAngelaBtn").addEventListener("click", () => copyText($("angelaText").textContent.trim()));
+
+  $("angelaOverlay").addEventListener("click", (e) => {
+    if (e.target === $("angelaOverlay")) closeAngela();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("angelaOverlay").style.display === "flex") closeAngela();
+  });
+
+  // Indítás
+  applyTheme();
+  $("modePill").textContent = (state.mode === MODE_CYNIC) ? "Cinikus" : "Kímélő";
+  if (state.lastQuote) $("quoteText").textContent = state.lastQuote;
+  else setQuote();
+
+  $("tasksBody").classList.toggle("hide", !state.tasksOpen);
+  $("tasksStatePill").textContent = state.tasksOpen ? "Nyitva" : "Zárva";
+  renderTasks();
+
+  if (state.lastAngela) $("angelaText").textContent = state.lastAngela;
+})();
+</script>
+</body>
+</html>
